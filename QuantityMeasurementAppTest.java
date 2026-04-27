@@ -1,54 +1,115 @@
-package com.qm;
-
+import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+public class QuantityWeightTest {
 
-public class QuantityMeasurementAppTest {
+    double EPS=.001;
 
     @Test
-    void testEquality_SameValue() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void kgEqualsGram(){
 
-        QuantityMeasurementApp.Feet f2 =
-                new QuantityMeasurementApp.Feet(1.0);
-
-        assertTrue(f1.equals(f2));
+        assertTrue(
+                new QuantityWeight(
+                        1,
+                        WeightUnit.KILOGRAM
+                ).equals(
+                        new QuantityWeight(
+                                1000,
+                                WeightUnit.GRAM
+                        ))
+        );
     }
 
     @Test
-    void testEquality_DifferentValue() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void kgEqualsPound(){
 
-        QuantityMeasurementApp.Feet f2 =
-                new QuantityMeasurementApp.Feet(2.0);
-
-        assertFalse(f1.equals(f2));
+        assertTrue(
+                new QuantityWeight(
+                        1,
+                        WeightUnit.KILOGRAM
+                ).equals(
+                        new QuantityWeight(
+                                2.20462,
+                                WeightUnit.POUND
+                        ))
+        );
     }
 
     @Test
-    void testEquality_NullComparison() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void convertKgToGram(){
 
-        assertFalse(f1.equals(null));
+        assertEquals(
+                1000,
+                new QuantityWeight(
+                        1,
+                        WeightUnit.KILOGRAM
+                ).convertTo(
+                        WeightUnit.GRAM
+                ).getValue(),
+                EPS
+        );
     }
 
     @Test
-    void testEquality_SameReference() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void convertPoundToKg(){
 
-        assertTrue(f1.equals(f1));
+        assertEquals(
+                1,
+                new QuantityWeight(
+                        2.20462,
+                        WeightUnit.POUND
+                ).convertTo(
+                        WeightUnit.KILOGRAM
+                ).getValue(),
+                0.01
+        );
     }
 
     @Test
-    void testEquality_DifferentType() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void addKgAndGram(){
 
-        assertFalse(f1.equals("Not Feet"));
+        assertEquals(
+                2,
+                new QuantityWeight(
+                        1,
+                        WeightUnit.KILOGRAM
+                ).add(
+                        new QuantityWeight(
+                                1000,
+                                WeightUnit.GRAM
+                        )
+                ).getValue(),
+                EPS
+        );
+    }
+
+    @Test
+    void addExplicitTargetGram(){
+
+        assertEquals(
+                2000,
+                new QuantityWeight(
+                        1,
+                        WeightUnit.KILOGRAM
+                ).add(
+                        new QuantityWeight(
+                                1000,
+                                WeightUnit.GRAM
+                        ),
+                        WeightUnit.GRAM
+                ).getValue(),
+                EPS
+        );
+    }
+
+    @Test
+    void nullThrows(){
+        assertThrows(
+                IllegalArgumentException.class,
+                ()->new QuantityWeight(
+                        1,
+                        null
+                )
+        );
     }
 }
