@@ -2,126 +2,78 @@ package com.qm;
 
 public class QuantityMeasurementApp {
 
-    static class Feet {
-        private final double value;
+    enum LengthUnit {
+        FEET(1.0),
+        INCH(1.0 / 12.0); // base unit = feet
 
-        public Feet(double value){
+        private final double conversionFactor;
+
+        LengthUnit(double conversionFactor){
+            this.conversionFactor = conversionFactor;
+        }
+
+        public double toBaseUnit(double value){
+            return value * conversionFactor;
+        }
+    }
+
+    static class QuantityLength {
+        private final double value;
+        private final LengthUnit unit;
+
+        public QuantityLength(double value, LengthUnit unit){
             this.value = value;
+            this.unit = unit;
         }
 
         @Override
         public boolean equals(Object obj){
+
             if(this == obj)
                 return true;
 
-            if(obj == null || getClass() != obj.getClass())
+            if(obj == null || getClass()!=obj.getClass())
                 return false;
 
-            Feet other = (Feet) obj;
+            QuantityLength other = (QuantityLength) obj;
 
-            return Double.compare(this.value, other.value) == 0;
+            double thisValue =
+                    unit.toBaseUnit(value);
+
+            double otherValue =
+                    other.unit.toBaseUnit(other.value);
+
+            return Double.compare(
+                    thisValue,
+                    otherValue
+            ) == 0;
         }
 
         @Override
         public int hashCode(){
-            return Double.hashCode(value);
-        }
-    }
-
-    static class Inches {
-        private final double value;
-
-        public Inches(double value){
-            this.value = value;
-        }
-
-        @Override
-        public boolean equals(Object obj){
-            if(this == obj)
-                return true;
-
-            if(obj == null || getClass() != obj.getClass())
-                return false;
-
-            Inches other = (Inches) obj;
-
-            return Double.compare(this.value, other.value) == 0;
-        }
-
-        @Override
-        public int hashCode(){
-            return Double.hashCode(value);
-        }
-    }
-
-    // Separate methods (per UC2 requirement)
-    public static boolean compareFeet(double a, double b){
-        return new Feet(a).equals(new Feet(b));
-    }
-
-    public static boolean compareInches(double a, double b){
-        return new Inches(a).equals(new Inches(b));
-    }
-package com.qm;
-
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
-
-    public class QuantityMeasurementAppTest {
-
-        // FEET TESTS
-        @Test
-        void testFeetEquality_SameValue(){
-            assertTrue(
-                    new QuantityMeasurementApp.Feet(1.0)
-                            .equals(new QuantityMeasurementApp.Feet(1.0))
-            );
-        }
-
-        @Test
-        void testFeetEquality_DifferentValue(){
-            assertFalse(
-                    new QuantityMeasurementApp.Feet(1.0)
-                            .equals(new QuantityMeasurementApp.Feet(2.0))
-            );
-        }
-
-        @Test
-        void testFeet_NullComparison(){
-            assertFalse(
-                    new QuantityMeasurementApp.Feet(1.0)
-                            .equals(null)
-            );
-        }
-
-
-        // INCH TESTS
-        @Test
-        void testInchesEquality_SameValue(){
-            assertTrue(
-                    new QuantityMeasurementApp.Inches(1.0)
-                            .equals(new QuantityMeasurementApp.Inches(1.0))
-            );
-        }
-
-        @Test
-        void testInchesEquality_DifferentValue(){
-            assertFalse(
-                    new QuantityMeasurementApp.Inches(1.0)
-                            .equals(new QuantityMeasurementApp.Inches(2.0))
-            );
-        }
-
-        @Test
-        void testInches_NullComparison(){
-            assertFalse(
-                    new QuantityMeasurementApp.Inches(1.0)
-                            .equals(null)
+            return Double.hashCode(
+                    unit.toBaseUnit(value)
             );
         }
     }
-                "Inches Equal: " +
-                        compareInches(1.0,1.0)
+
+    public static void main(String[] args){
+
+        QuantityLength q1 =
+                new QuantityLength(
+                        1.0,
+                        LengthUnit.FEET
+                );
+
+        QuantityLength q2 =
+                new QuantityLength(
+                        12.0,
+                        LengthUnit.INCH
+                );
+
+        System.out.println(
+                "1 foot == 12 inches ? "
+                        + q1.equals(q2)
         );
     }
 }
