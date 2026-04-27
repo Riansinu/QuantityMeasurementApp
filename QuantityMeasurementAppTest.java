@@ -1,54 +1,81 @@
-package com.qm;
-
+import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+public class QuantityLengthTest {
 
-public class QuantityMeasurementAppTest {
+    double EPS=.001;
 
     @Test
-    void testEquality_SameValue() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
-
-        QuantityMeasurementApp.Feet f2 =
-                new QuantityMeasurementApp.Feet(1.0);
-
-        assertTrue(f1.equals(f2));
+    void inchToFeet(){
+        assertEquals(
+                1.0,
+                LengthUnit.INCHES
+                        .convertToBaseUnit(12),
+                EPS
+        );
     }
 
     @Test
-    void testEquality_DifferentValue() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
-
-        QuantityMeasurementApp.Feet f2 =
-                new QuantityMeasurementApp.Feet(2.0);
-
-        assertFalse(f1.equals(f2));
+    void feetToInches(){
+        assertEquals(
+                12.0,
+                LengthUnit.INCHES
+                        .convertFromBaseUnit(1),
+                EPS
+        );
     }
 
     @Test
-    void testEquality_NullComparison() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
-
-        assertFalse(f1.equals(null));
+    void equalityStillWorks(){
+        assertTrue(
+                new QuantityLength(
+                        1,
+                        LengthUnit.FEET
+                ).equals(
+                        new QuantityLength(
+                                12,
+                                LengthUnit.INCHES
+                        ))
+        );
     }
 
     @Test
-    void testEquality_SameReference() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void conversionStillWorks(){
 
-        assertTrue(f1.equals(f1));
+        var q=
+                new QuantityLength(
+                        1,
+                        LengthUnit.FEET
+                ).convertTo(
+                        LengthUnit.INCHES
+                );
+
+        assertEquals(
+                12,
+                q.getValue(),
+                EPS
+        );
     }
 
     @Test
-    void testEquality_DifferentType() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void addStillWorks(){
 
-        assertFalse(f1.equals("Not Feet"));
+        var result=
+                new QuantityLength(
+                        1,
+                        LengthUnit.FEET
+                ).add(
+                        new QuantityLength(
+                                12,
+                                LengthUnit.INCHES
+                        ),
+                        LengthUnit.FEET
+                );
+
+        assertEquals(
+                2,
+                result.getValue(),
+                EPS
+        );
     }
 }
