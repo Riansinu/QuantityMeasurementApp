@@ -2,46 +2,43 @@ package com.qm;
 
 public class QuantityMeasurementApp {
 
-    static class Feet {
-        private final double value;
+    public static void main(String[] args){
 
-        public Feet(double value) {
-            this.value = value;
-        }
+        QuantityLength a=
+                new QuantityLength(
+                        1,
+                        LengthUnit.FEET
+                );
 
-        public double getValue() {
-            return value;
-        }
+        QuantityLength b=
+                new QuantityLength(
+                        12,
+                        LengthUnit.INCHES
+                );
 
-        @Override
-        public boolean equals(Object obj) {
+        System.out.println(
+                a.convertTo(
+                        LengthUnit.INCHES
+                )
+        );
 
-            // Same reference check
-            if (this == obj)
-                return true;
+        System.out.println(
+                a.add(
+                        b,
+                        LengthUnit.FEET
+                )
+        );
 
-            // Null or different class check
-            if (obj == null || getClass() != obj.getClass())
-                return false;
-
-            // Type cast
-            Feet other = (Feet) obj;
-
-            // Proper floating-point comparison
-            return Double.compare(this.value, other.value) == 0;
-        }
-
-        @Override
-        public int hashCode() {
-            return Double.hashCode(value);
-        }
-    }
-
-    public static void main(String[] args) {
-
-        Feet f1 = new Feet(1.0);
-        Feet f2 = new Feet(1.0);
-
-        System.out.println("Equal: " + f1.equals(f2));
+        System.out.println(
+                new QuantityLength(
+                        36,
+                        LengthUnit.INCHES
+                ).equals(
+                        new QuantityLength(
+                                1,
+                                LengthUnit.YARDS
+                        )
+                )
+        );
     }
 }
