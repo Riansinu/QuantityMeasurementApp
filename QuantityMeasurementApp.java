@@ -2,46 +2,135 @@ package com.qm;
 
 public class QuantityMeasurementApp {
 
-    static class Feet {
-        private final double value;
+    enum LengthUnit{
+        INCH(1.0),
+        FEET(12.0),
+        YARD(36.0),
+        CENTIMETER(0.393701);
 
-        public Feet(double value) {
-            this.value = value;
+        private final double factor;
+
+        LengthUnit(double factor){
+            this.factor=factor;
         }
 
-        public double getValue() {
-            return value;
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-
-            // Same reference check
-            if (this == obj)
-                return true;
-
-            // Null or different class check
-            if (obj == null || getClass() != obj.getClass())
-                return false;
-
-            // Type cast
-            Feet other = (Feet) obj;
-
-            // Proper floating-point comparison
-            return Double.compare(this.value, other.value) == 0;
-        }
-
-        @Override
-        public int hashCode() {
-            return Double.hashCode(value);
+        public double getFactor(){
+            return factor;
         }
     }
 
-    public static void main(String[] args) {
+    static class QuantityLength{
 
-        Feet f1 = new Feet(1.0);
-        Feet f2 = new Feet(1.0);
+        private final double value;
+        private final LengthUnit unit;
 
-        System.out.println("Equal: " + f1.equals(f2));
+        public QuantityLength(
+                double value,
+                LengthUnit unit){
+
+            if(unit==null ||
+                    !Double.isFinite(value))
+                throw new IllegalArgumentException();
+
+            this.value=value;
+            this.unit=unit;
+        }
+
+        public double getValue(){
+            return value;
+        }
+
+        public LengthUnit getUnit(){
+            return unit;
+        }
+
+        public static double convert(
+                double value,
+                LengthUnit from,
+                LengthUnit to){
+
+            return value*
+                    from.getFactor()
+                    /to.getFactor();
+        }
+
+        // UC6 old add()
+        public QuantityLength add(
+                QuantityLength other){
+
+            return add(other,this.unit);
+        }
+
+        // UC7 explicit target unit add()
+        public QuantityLength add(
+                QuantityLength other,
+                LengthUnit targetUnit){
+
+            if(other==null ||
+                    targetUnit==null)
+                throw new IllegalArgumentException();
+
+            double baseSum=
+                    this.value*this.unit.getFactor()
+                            +
+                            other.value*other.unit.getFactor();
+
+            double result=
+                    baseSum/
+                            targetUnit.getFactor();
+
+            return new QuantityLength(
+                    result,
+                    targetUnit
+            );
+        }
+
+        @Override
+        public boolean equals(Object obj){
+
+            if(this==obj) return true;
+
+            if(obj==null ||
+                    getClass()!=obj.getClass())
+                return false;
+
+            QuantityLength other=
+                    (QuantityLength)obj;
+
+            return Double.compare(
+                    value*unit.getFactor(),
+                    other.value*
+                            other.unit.getFactor()
+            )==0;
+        }
+
+        @Override
+        public String toString(){
+            return value+" "+unit;
+        }
+
+    }
+
+    public static void main(String[] args){
+
+        QuantityLength a=
+                new QuantityLength(
+                        1,LengthUnit.FEET);
+
+        QuantityLength b=
+                new QuantityLength(
+                        12,LengthUnit.INCH);
+
+        System.out.println(
+                a.add(b,LengthUnit.FEET)
+        );
+
+        System.out.println(
+                a.add(b,LengthUnit.INCH)
+        );
+
+        System.out.println(
+                a.add(b,LengthUnit.YARD)
+        );
     }
 }

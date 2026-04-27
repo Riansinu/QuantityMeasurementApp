@@ -1,54 +1,146 @@
-package com.qm;
-
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 public class QuantityMeasurementAppTest {
 
+    double EPS=.001;
+
     @Test
-    void testEquality_SameValue() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void addTargetFeet(){
 
-        QuantityMeasurementApp.Feet f2 =
-                new QuantityMeasurementApp.Feet(1.0);
+        var result=
+                new QuantityMeasurementApp
+                        .QuantityLength(
+                        1,
+                        QuantityMeasurementApp
+                                .LengthUnit.FEET
+                ).add(
+                        new QuantityMeasurementApp
+                                .QuantityLength(
+                                12,
+                                QuantityMeasurementApp
+                                        .LengthUnit.INCH
+                        ),
+                        QuantityMeasurementApp
+                                .LengthUnit.FEET
+                );
 
-        assertTrue(f1.equals(f2));
+        assertEquals(
+                2,
+                result.getValue(),
+                EPS
+        );
     }
 
     @Test
-    void testEquality_DifferentValue() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void addTargetInches(){
 
-        QuantityMeasurementApp.Feet f2 =
-                new QuantityMeasurementApp.Feet(2.0);
+        var result=
+                new QuantityMeasurementApp
+                        .QuantityLength(
+                        1,
+                        QuantityMeasurementApp
+                                .LengthUnit.FEET
+                ).add(
+                        new QuantityMeasurementApp
+                                .QuantityLength(
+                                12,
+                                QuantityMeasurementApp
+                                        .LengthUnit.INCH
+                        ),
+                        QuantityMeasurementApp
+                                .LengthUnit.INCH
+                );
 
-        assertFalse(f1.equals(f2));
+        assertEquals(
+                24,
+                result.getValue(),
+                EPS
+        );
     }
 
     @Test
-    void testEquality_NullComparison() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void addTargetYards(){
 
-        assertFalse(f1.equals(null));
+        var result=
+                new QuantityMeasurementApp
+                        .QuantityLength(
+                        1,
+                        QuantityMeasurementApp
+                                .LengthUnit.FEET
+                ).add(
+                        new QuantityMeasurementApp
+                                .QuantityLength(
+                                12,
+                                QuantityMeasurementApp
+                                        .LengthUnit.INCH
+                        ),
+                        QuantityMeasurementApp
+                                .LengthUnit.YARD
+                );
+
+        assertEquals(
+                0.6667,
+                result.getValue(),
+                0.01
+        );
     }
 
     @Test
-    void testEquality_SameReference() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void commutative(){
 
-        assertTrue(f1.equals(f1));
+        var a=
+                new QuantityMeasurementApp
+                        .QuantityLength(
+                        1,
+                        QuantityMeasurementApp
+                                .LengthUnit.FEET
+                );
+
+        var b=
+                new QuantityMeasurementApp
+                        .QuantityLength(
+                        12,
+                        QuantityMeasurementApp
+                                .LengthUnit.INCH
+                );
+
+        assertEquals(
+                a.add(
+                        b,
+                        QuantityMeasurementApp
+                                .LengthUnit.YARD
+                ).getValue(),
+
+                b.add(
+                        a,
+                        QuantityMeasurementApp
+                                .LengthUnit.YARD
+                ).getValue(),
+
+                0.01
+        );
     }
 
     @Test
-    void testEquality_DifferentType() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void nullTargetThrows(){
 
-        assertFalse(f1.equals("Not Feet"));
+        assertThrows(
+                IllegalArgumentException.class,
+                ()-> new QuantityMeasurementApp
+                        .QuantityLength(
+                        1,
+                        QuantityMeasurementApp
+                                .LengthUnit.FEET
+                ).add(
+                        new QuantityMeasurementApp
+                                .QuantityLength(
+                                12,
+                                QuantityMeasurementApp
+                                        .LengthUnit.INCH
+                        ),
+                        null
+                )
+        );
     }
 }
