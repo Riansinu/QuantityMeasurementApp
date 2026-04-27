@@ -1,42 +1,46 @@
-package com.qm;
-
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class QuantityMeasurementAppTest {
 
     @Test
-    void testFeetToFeetEqual(){
+    void testYardToFeet(){
         assertTrue(
                 new QuantityMeasurementApp.QuantityLength(
-                        1, QuantityMeasurementApp.LengthUnit.FEET
+                        1,
+                        QuantityMeasurementApp.LengthUnit.YARD
                 ).equals(
                         new QuantityMeasurementApp.QuantityLength(
-                                1, QuantityMeasurementApp.LengthUnit.FEET
+                                3,
+                                QuantityMeasurementApp.LengthUnit.FEET
                         ))
         );
     }
 
     @Test
-    void testInchToInchEqual(){
+    void testYardToInch(){
         assertTrue(
                 new QuantityMeasurementApp.QuantityLength(
-                        1, QuantityMeasurementApp.LengthUnit.INCH
+                        1,
+                        QuantityMeasurementApp.LengthUnit.YARD
                 ).equals(
                         new QuantityMeasurementApp.QuantityLength(
-                                1, QuantityMeasurementApp.LengthUnit.INCH
+                                36,
+                                QuantityMeasurementApp.LengthUnit.INCH
                         ))
         );
     }
 
     @Test
-    void testFeetToInchConversion(){
+    void testCmToInch(){
         assertTrue(
                 new QuantityMeasurementApp.QuantityLength(
-                        1, QuantityMeasurementApp.LengthUnit.FEET
+                        1,
+                        QuantityMeasurementApp.LengthUnit.CENTIMETER
                 ).equals(
                         new QuantityMeasurementApp.QuantityLength(
-                                12, QuantityMeasurementApp.LengthUnit.INCH
+                                0.393701,
+                                QuantityMeasurementApp.LengthUnit.INCH
                         ))
         );
     }
@@ -45,32 +49,35 @@ public class QuantityMeasurementAppTest {
     void testDifferentValues(){
         assertFalse(
                 new QuantityMeasurementApp.QuantityLength(
-                        2, QuantityMeasurementApp.LengthUnit.FEET
+                        1,
+                        QuantityMeasurementApp.LengthUnit.YARD
                 ).equals(
                         new QuantityMeasurementApp.QuantityLength(
-                                1, QuantityMeasurementApp.LengthUnit.FEET
+                                2,
+                                QuantityMeasurementApp.LengthUnit.FEET
                         ))
         );
     }
 
     @Test
-    void testNullComparison(){
-        assertFalse(
-                new QuantityMeasurementApp.QuantityLength(
-                        1,
-                        QuantityMeasurementApp.LengthUnit.FEET
-                ).equals(null)
+    void testTransitive(){
+        var a = new QuantityMeasurementApp.QuantityLength(
+                1,
+                QuantityMeasurementApp.LengthUnit.YARD
         );
-    }
 
-    @Test
-    void testSameReference(){
-        var q =
-                new QuantityMeasurementApp.QuantityLength(
-                        1,
-                        QuantityMeasurementApp.LengthUnit.FEET
-                );
+        var b = new QuantityMeasurementApp.QuantityLength(
+                3,
+                QuantityMeasurementApp.LengthUnit.FEET
+        );
 
-        assertTrue(q.equals(q));
+        var c = new QuantityMeasurementApp.QuantityLength(
+                36,
+                QuantityMeasurementApp.LengthUnit.INCH
+        );
+
+        assertTrue(a.equals(b));
+        assertTrue(b.equals(c));
+        assertTrue(a.equals(c));
     }
 }

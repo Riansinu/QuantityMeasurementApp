@@ -3,25 +3,30 @@ package com.qm;
 public class QuantityMeasurementApp {
 
     enum LengthUnit {
-        FEET(1.0),
-        INCH(1.0 / 12.0); // base unit = feet
 
-        private final double conversionFactor;
+        INCH(1.0),
+        FEET(12.0),          // 1 ft = 12 in
+        YARD(36.0),          // 1 yd = 36 in
+        CENTIMETER(0.393701);// 1 cm = 0.393701 in
 
-        LengthUnit(double conversionFactor){
-            this.conversionFactor = conversionFactor;
+        private final double factor;
+
+        LengthUnit(double factor){
+            this.factor = factor;
         }
 
-        public double toBaseUnit(double value){
-            return value * conversionFactor;
+        public double toBase(double value){
+            return value * factor;
         }
     }
 
     static class QuantityLength {
+
         private final double value;
         private final LengthUnit unit;
 
-        public QuantityLength(double value, LengthUnit unit){
+        public QuantityLength(double value,
+                              LengthUnit unit){
             this.value = value;
             this.unit = unit;
         }
@@ -32,48 +37,46 @@ public class QuantityMeasurementApp {
             if(this == obj)
                 return true;
 
-            if(obj == null || getClass()!=obj.getClass())
+            if(obj == null ||
+                    getClass()!=obj.getClass())
                 return false;
 
-            QuantityLength other = (QuantityLength) obj;
-
-            double thisValue =
-                    unit.toBaseUnit(value);
-
-            double otherValue =
-                    other.unit.toBaseUnit(other.value);
+            QuantityLength other =
+                    (QuantityLength) obj;
 
             return Double.compare(
-                    thisValue,
-                    otherValue
+                    unit.toBase(value),
+                    other.unit.toBase(other.value)
             ) == 0;
         }
 
         @Override
         public int hashCode(){
             return Double.hashCode(
-                    unit.toBaseUnit(value)
+                    unit.toBase(value)
             );
         }
     }
 
     public static void main(String[] args){
 
-        QuantityLength q1 =
-                new QuantityLength(
-                        1.0,
-                        LengthUnit.FEET
-                );
-
-        QuantityLength q2 =
-                new QuantityLength(
-                        12.0,
-                        LengthUnit.INCH
-                );
+        System.out.println(
+                new QuantityLength(1,YARD)
+                        .equals(
+                                new QuantityLength(3,FEET))
+        );
 
         System.out.println(
-                "1 foot == 12 inches ? "
-                        + q1.equals(q2)
+                new QuantityLength(1,YARD)
+                        .equals(
+                                new QuantityLength(36,INCH))
+        );
+
+        System.out.println(
+                new QuantityLength(1,CENTIMETER)
+                        .equals(
+                                new QuantityLength(
+                                        0.393701, INCH))
         );
     }
 }
