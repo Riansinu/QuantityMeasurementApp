@@ -1,54 +1,99 @@
-package com.qm;
-
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 public class QuantityMeasurementAppTest {
 
+    double EPS = 0.0001;
+
     @Test
-    void testEquality_SameValue() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
-
-        QuantityMeasurementApp.Feet f2 =
-                new QuantityMeasurementApp.Feet(1.0);
-
-        assertTrue(f1.equals(f2));
+    void feetToInches(){
+        assertEquals(
+                12.0,
+                QuantityMeasurementApp
+                        .QuantityLength.convert(
+                                1,
+                                QuantityMeasurementApp.LengthUnit.FEET,
+                                QuantityMeasurementApp.LengthUnit.INCH
+                        ),
+                EPS
+        );
     }
 
     @Test
-    void testEquality_DifferentValue() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
-
-        QuantityMeasurementApp.Feet f2 =
-                new QuantityMeasurementApp.Feet(2.0);
-
-        assertFalse(f1.equals(f2));
+    void inchesToFeet(){
+        assertEquals(
+                2.0,
+                QuantityMeasurementApp
+                        .QuantityLength.convert(
+                                24,
+                                QuantityMeasurementApp.LengthUnit.INCH,
+                                QuantityMeasurementApp.LengthUnit.FEET
+                        ),
+                EPS
+        );
     }
 
     @Test
-    void testEquality_NullComparison() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
-
-        assertFalse(f1.equals(null));
+    void yardsToInches(){
+        assertEquals(
+                36.0,
+                QuantityMeasurementApp
+                        .QuantityLength.convert(
+                                1,
+                                QuantityMeasurementApp.LengthUnit.YARD,
+                                QuantityMeasurementApp.LengthUnit.INCH
+                        ),
+                EPS
+        );
     }
 
     @Test
-    void testEquality_SameReference() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void roundTrip(){
+        double v=5;
 
-        assertTrue(f1.equals(f1));
+        double inches=
+                QuantityMeasurementApp.QuantityLength
+                        .convert(
+                                v,
+                                QuantityMeasurementApp.LengthUnit.FEET,
+                                QuantityMeasurementApp.LengthUnit.INCH
+                        );
+
+        double back=
+                QuantityMeasurementApp.QuantityLength
+                        .convert(
+                                inches,
+                                QuantityMeasurementApp.LengthUnit.INCH,
+                                QuantityMeasurementApp.LengthUnit.FEET
+                        );
+
+        assertEquals(v,back,EPS);
     }
 
     @Test
-    void testEquality_DifferentType() {
-        QuantityMeasurementApp.Feet f1 =
-                new QuantityMeasurementApp.Feet(1.0);
+    void zeroConversion(){
+        assertEquals(
+                0,
+                QuantityMeasurementApp
+                        .QuantityLength.convert(
+                                0,
+                                QuantityMeasurementApp.LengthUnit.FEET,
+                                QuantityMeasurementApp.LengthUnit.INCH
+                        ),
+                EPS
+        );
+    }
 
-        assertFalse(f1.equals("Not Feet"));
+    @Test
+    void invalidUnitThrows(){
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> QuantityMeasurementApp
+                        .QuantityLength.convert(
+                                1,
+                                null,
+                                QuantityMeasurementApp.LengthUnit.INCH
+                        )
+        );
     }
 }
